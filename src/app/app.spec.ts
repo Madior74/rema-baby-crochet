@@ -1,10 +1,24 @@
+import { Component } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
+import { environment } from '../environments/environment';
+
+@Component({ template: '' })
+class TestPage {}
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [
+        provideHttpClient(),
+        provideRouter([
+          { path: '', component: TestPage },
+          { path: 'products', component: TestPage },
+        ]),
+      ],
     }).compileComponents();
   });
 
@@ -14,10 +28,15 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('should set a canonical URL without query parameters after navigation', async () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, rema-baby-crochet');
+    fixture.detectChanges();
+
+    await TestBed.inject(Router).navigateByUrl('/products?category=hats');
+
+    const canonical = fixture.nativeElement.ownerDocument.querySelector(
+      'link[rel="canonical"]',
+    ) as HTMLLinkElement;
+    expect(canonical.href).toBe(new URL('/products', environment.siteUrl).href);
   });
 });
